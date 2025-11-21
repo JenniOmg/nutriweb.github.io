@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriWeb - Planificador Saludable</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==================================== */
+        /* ESTILOS (CSS) - DISEÑO MODERNO        */
+        /* ==================================== */
+        :root {
+            --color-primary: #5cb85c; /* Verde brillante */
+            --color-secondary: #8bc34a; /* Verde más claro para acentos */
+            --color-tertiary: #aed581; /* Verde muy claro para fondos */
+            --color-dark-green: #388e3c; /* Verde oscuro para texto/botones */
+            --color-text: #333;
+            --color-light-text: #555;
+            --color-bg: #f7fcf5; /* Fondo muy claro */
+            --color-card: #fff;
+            --color-shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif; /* Fuente moderna */
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden; /* Evita scroll horizontal */
+        }
+
+        header {
+            background-color: var(--color-dark-green);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden; /* Para las formas orgánicas */
+        }
+
+        header::before, header::after {
+            content: '';
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        header::before {
+            width: 150px;
+            height: 150px;
+            top: -50px;
+            left: -50px;
+        }
+
+        header::after {
+            width: 200px;
+            height: 200px;
+            bottom: -80px;
+            right: -80px;
+            opacity: 0.6;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            background-color: var(--color-primary);
+            padding: 0.75rem 0;
+            box-shadow: 0 2px 5px var(--color-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            margin: 0 8px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            border-radius: 25px; /* Botones más suaves */
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav button:hover {
+            background-color: var(--color-dark-green);
+            transform: translateY(-2px);
+        }
+        
+        nav button.active {
+            background-color: var(--color-dark-green);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+            transform: translateY(-1px);
+        }
+
+        main {
+            padding: 40px 20px;
+            max-width: 1200px; /* Aumentar el ancho para el calendario */
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Formas orgánicas de fondo en el main */
+        main::before, main::after {
+            content: '';
+            position: absolute;
+            background-color: var(--color-tertiary);
+            border-radius: 50%;
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        main::before {
+            width: 300px;
+            height: 300px;
+            top: 50px;
+            left: -150px;
+            filter: blur(80px); /* Suaviza la forma */
+        }
+
+        main::after {
+            width: 400px;
+            height: 400px;
+            bottom: 100px;
+            right: -200px;
+            filter: blur(100px);
+        }
+
+        .section {
+            background-color: var(--color-card);
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px var(--color-shadow);
+            display: none;
+            border-left: 6px solid var(--color-primary);
+        }
+
+        .section h2 {
+            color: var(--color-dark-green);
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Estilos de Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .metric-card {
+            background-color: #fcfcfc;
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-card h3 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--color-light-text);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        /* Estilos de Formularios y Listas */
+        input[type="text"], input[type="number"], select {
+            width: calc(100% - 20px); /* Ajuste para padding */
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            border-color: var(--color-primary);
+            outline: none;
+        }
+
+        button.add-btn {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button.add-btn:hover {
+            background-color: var(--color-dark-green);
+            transform: translateY(-2px);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 25px;
+        }
+
+        ul li {
+            background-color: #f9fdf8; /* Fondo más claro para items */
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 1px solid #e0f2f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+        
+        ul li strong {
+            color: var(--color-dark-green);
+        }
+
+        ul li span {
+            font-size: 0.9em;
+            color: var(--color-light-text);
+        }
+
+        /* Estilos para Enlaces de Artículos */
+        .article-list a {
+            display: block;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: var(--color-tertiary);
+            border-left: 5px solid var(--color-primary);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--color-dark-green);
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .article-list a:hover {
+            background-color: #d8ead8; /* Un poco más oscuro al pasar el mouse */
+        }
+        
+        .article-list span {
+            display: block;
+            font-size: 0.8em;
+            color: var(--color-light-text);
+            font-weight: 400;
+            margin-top: 5px;
+        }
+
+        /* --- ESTILOS DEL CALENDARIO SEMANAL --- */
+        #weekly-plan-output {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0fff0;
+            border: 1px solid var(--color-tertiary);
+            border-radius: 10px;
+            display: none; /* Ocultar por defecto */
+        }
+        #weekly-plan-output.visible {
+            display: block;
+        }
+        
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr); /* 7 columnas para 7 días */
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .day-column {
+            background-color: var(--color-card);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--color-secondary);
+        }
+
+        .day-column h4 {
+            color: var(--color-dark-green);
+            font-size: 1.1rem;
+            text-align: center;
+            margin-top: 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .meal-time {
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+        
+        .meal-time strong {
+            display: block;
+            color: var(--color-primary);
+            font-size: 1em;
+            margin-bottom: 3px;
+        }
+
+        /* Responsiveness for Calendar */
+        @media (max-width: 900px) {
+            .weekly-grid {
+                grid-template-columns: repeat(3, 1fr); /* 3 columnas en tablets */
+            }
+        }
+        @media (max-width: 600px) {
+            .weekly-grid {
+                grid-template-columns: 1fr; /* 1 columna en móviles */
+            }
+            .day-column {
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Responsiveness General */
+        @media (max-width: 768px) {
+            nav {
+                flex-wrap: wrap;
+                padding: 0.5rem;
+            }
+            nav button {
+                width: calc(50% - 16px);
+                margin: 5px 8px;
+                font-size: 0.9rem;
+                padding: 10px 15px;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+            .section h2 {
+                font-size: 1.6rem;
+            }
+            .metric-value {
+                font-size: 2rem;
+            }
+            main {
+                padding: 20px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>NutriWeb 🍏</h1>
+        <p>Tu sistema de planificación y monitoreo alimenticio</p>
+    </header>
+
+    <nav id="main-nav">
+        <button id="nav-dashboard" class="active">Dashboard</button>
+        <button id="nav-log">Registro de Comidas</button>
+        <button id="nav-plan">Planificador de Menús</button>
+        <button id="nav-articles">Artículos y Bienestar</button>
+    </nav>
+
+    <main>
+        <section id="dashboard" class="section active">
+            <h2>📊 Mi Progreso Diario</h2>
+            <div class="dashboard-grid">
+                <div class="metric-card">
+                    <h3>Calorías (Objetivo: 2000)</h3>
+                    <p class="metric-value" id="total-calories">0</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Proteínas (g)</h3>
+                    <p class="metric-value" id="total-protein">0</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Carbohidratos (g)</h3>
+                    <p class="metric-value" id="total-carbs">0</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Grasas (g)</h3>
+                    <p class="metric-value" id="total-fat">0</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="log" class="section">
+            <h2>🍽️ Registro de Comidas</h2>
+            <form id="food-log-form">
+                <label for="meal-type">Tipo de Comida:</label>
+                <select id="meal-type" required>
+                    <option value="Desayuno">Desayuno</option>
+                    <option value="Almuerzo">Almuerzo</option>
+                    <option value="Cena">Cena</option>
+                    <option value="Snack">Snack</option>
+                </select>
+
+                <label for="food-name">Nombre del Alimento:</label>
+                <input type="text" id="food-name" required placeholder="Ej: Pechuga de Pollo o 'Galletas'">
+
+                <label for="serving-size">Gramos/Cantidad:</label>
+                <input type="number" id="serving-size" required min="1" value="100">
+
+                <button type="submit" class="add-btn">Añadir Comida</button>
+            </form>
+
+            <h3>Comidas Registradas Hoy</h3>
+            <ul id="food-list">
+                </ul>
+        </section>
+
+        <section id="plan" class="section">
+            <h2>📅 Planificador de Menús Personalizados</h2>
+            <p>Ingresa tus métricas para calcular tus requerimientos calóricos diarios (RCTD).</p>
+
+            <form id="profile-form">
+                <h3>1. Mis Métricas</h3>
+                <label for="profile-gender">Género:</label>
+                <select id="profile-gender" required>
+                    <option value="male">Hombre</option>
+                    <option value="female">Mujer</option>
+                </select>
+
+                <label for="profile-age">Edad (años):</label>
+                <input type="number" id="profile-age" required min="10" value="30">
+
+                <label for="profile-height">Altura (cm):</label>
+                <input type="number" id="profile-height" required min="100" value="170">
+
+                <label for="profile-weight">Peso (kg):</label>
+                <input type="number" id="profile-weight" required min="30" step="0.1" value="70">
+
+                <label for="profile-activity">Nivel de Actividad:</label>
+                <select id="profile-activity" required>
+                    <option value="1.2">Sedentario (poco o ningún ejercicio)</option>
+                    <option value="1.375">Ligero (ejercicio ligero 1-3 días/sem)</option>
+                    <option value="1.55" selected>Moderado (ejercicio mod. 3-5 días/sem)</option>
+                    <option value="1.725">Activo (ejercicio fuerte 6-7 días/sem)</option>
+                    <option value="1.9">Muy activo (ejercicio diario intenso)</option>
+                </select>
+
+                <button type="submit" class="add-btn">Guardar Perfil y Calcular RCTD</button>
+            </form>
+            
+            <hr style="margin: 30px 0; border-color: #eee;">
+
+            <h3>2. Generar Menú</h3>
+            <div id="rctd-output" style="margin-bottom: 20px;">
+                <p>Tu RCTD calculado es: <strong id="calculated-rctd">--</strong> kcal.</p>
+                <p>Tu objetivo calórico es: <strong id="goal-calories">--</strong> kcal.</p>
+            </div>
+            
+            <label for="plan-goal">Objetivo (Ajuste del RCTD):</label>
+            <select id="plan-goal">
+                <option value="Perder Peso">Perder Peso (RCTD - 500 kcal)</option>
+                <option value="Mantener">Mantener Peso (RCTD)</option>
+                <option value="Ganar Músculo">Ganar Músculo (RCTD + 300 kcal)</option>
+            </select>
+            
+            <label for="plan-restriction">Restricciones Dietéticas:</label>
+            <input type="text" id="plan-restriction" placeholder="Ej: Vegetariano, Sin Gluten">
+
+            <button onclick="generatePlan()" class="add-btn">Generar Menú Semanal</button>
+
+            <h3>Menú Sugerido para la Semana</h3>
+            <div id="weekly-plan-output">
+                <p>Presiona "Generar Menú Semanal" para visualizar tu plan.</p>
+            </div>
+        </section>
+
+        <section id="articles" class="section">
+            <h2>📖 Artículos y Bienestar</h2>
+            <p>Fuentes externas confiables y avaladas para que profundices tus conocimientos sobre nutrición y salud.</p>
+            
+            <div class="article-list">
+                <a href="https://www.who.int/es/news-room/fact-sheets/detail/healthy-diet" target="_blank">
+                    Directrices de la OMS sobre Alimentación Saludable
+                    <span>Organización Mundial de la Salud (OMS) - Nutrición y Salud</span>
+                </a>
+                <a href="https://www.gob.mx/salud/articulos/alimentacion-saludable-y-nutricion" target="_blank">
+                    Artículos de Alimentación Saludable en México
+                    <span>Gobierno de México - Secretaría de Salud</span>
+                </a>
+                <a href="https://ods.od.nih.gov/factsheets/list-all/" target="_blank">
+                    Fichas Informativas sobre Suplementos Dietéticos (NIH)
+                    <span>National Institutes of Health (EE. UU.) - Información avalada</span>
+                </a>
+                <a href="https://www.fao.org/nutrition/es/" target="_blank">
+                    Portal de Nutrición y Sistemas Alimentarios
+                    <span>Organización de las Naciones Unidas para la Alimentación y la Agricultura (FAO)</span>
+                </a>
+                <a href="https://www.mayoclinic.org/healthy-lifestyle" target="_blank">
+                    Guía de Estilo de Vida y Salud (Inglés/Español)
+                    <span>Mayo Clinic - Referencia médica y de bienestar</span>
+                </a>
+            </div>
+            <p style="margin-top: 25px; font-size: 0.9em; color: var(--color-light-text);">
+                *Nota: Estos enlaces redirigen a sitios web de terceros con información profesional. Siempre consulta a un nutriólogo o médico certificado para planes dietéticos personalizados.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        /* ==================================== */
+        /* LÓGICA (JAVASCRIPT) - CON CALENDARIO SEMANAL */
+        /* ==================================== */
+        
+        // --- DATA BASE (Simulación de Backend) ---
+        const FOOD_DB = {
+            'pechuga de pollo': { kcal: 165, prot: 31, carb: 0, fat: 3.6 },
+            'arroz integral': { kcal: 111, prot: 2.6, carb: 23, fat: 0.9 },
+            'aguacate': { kcal: 160, prot: 2, carb: 9, fat: 15 },
+            'quinoa': { kcal: 120, prot: 4.4, carb: 21, fat: 1.9 },
+        };
+
+        let dailyLog = [];
+        let totals = { kcal: 0, prot: 0, carb: 0, fat: 0 };
+        
+        let userProfile = {
+            gender: 'male',
+            age: 30,
+            height: 170,
+            weight: 70,
+            activityFactor: 1.55,
+            rctd: 0,
+            goalCalories: 0
+        };
+
+        // Días de la semana para el calendario
+        const DAYS_OF_WEEK = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+        // ====================================
+        // FUNCIONES DE PERSISTENCIA Y CARGA
+        // ====================================
+
+        function saveDailyLog() {
+            localStorage.setItem('nutriWebDailyLog', JSON.stringify(dailyLog));
+            localStorage.setItem('nutriWebTotals', JSON.stringify(totals));
+            localStorage.setItem('nutriWebProfile', JSON.stringify(userProfile));
+        }
+
+        function loadDailyLog() {
+            const storedLog = localStorage.getItem('nutriWebDailyLog');
+            const storedTotals = localStorage.getItem('nutriWebTotals');
+            const storedProfile = localStorage.getItem('nutriWebProfile');
+
+            if (storedLog) {
+                dailyLog = JSON.parse(storedLog);
+                renderFoodList();
+            }
+
+            if (storedTotals) {
+                totals = JSON.parse(storedTotals);
+            }
+            
+            if (storedProfile) {
+                userProfile = JSON.parse(storedProfile);
+                document.getElementById('profile-gender').value = userProfile.gender;
+                document.getElementById('profile-age').value = userProfile.age;
+                document.getElementById('profile-height').value = userProfile.height;
+                document.getElementById('profile-weight').value = userProfile.weight;
+                document.getElementById('profile-activity').value = userProfile.activityFactor;
+            }
+
+            updateDashboardUI();
+            calculateAndDisplayRCTD();
+        }
+        
+        // ====================================
+        // CÁLCULO DE NUTRIENTES
+        // ====================================
+        
+        function calculateTMB() {
+            const P = userProfile.weight;
+            const H = userProfile.height;
+            const E = userProfile.age;
+            let tmb = 0;
+
+            if (userProfile.gender === 'male') {
+                tmb = (10 * P) + (6.25 * H) - (5 * E) + 5;
+            } else {
+                tmb = (10 * P) + (6.25 * H) - (5 * E) - 161;
+            }
+            
+            return Math.round(tmb);
+        }
+
+        function calculateAndDisplayRCTD() {
+            if (userProfile.weight > 0 && userProfile.height > 0) {
+                const TMB = calculateTMB();
+                userProfile.rctd = Math.round(TMB * userProfile.activityFactor);
+                
+                document.getElementById('calculated-rctd').textContent = userProfile.rctd + ' kcal';
+                userProfile.goalCalories = userProfile.rctd;
+                document.getElementById('goal-calories').textContent = userProfile.goalCalories + ' kcal';
+
+                document.querySelector('#dashboard .metric-card h3').textContent = 
+                    `Calorías (Objetivo: ${userProfile.rctd})`;
+
+            } else {
+                document.getElementById('calculated-rctd').textContent = '--';
+                document.getElementById('goal-calories').textContent = '--';
+                document.querySelector('#dashboard .metric-card h3').textContent = `Calorías (Objetivo: 2000)`;
+            }
+        }
+        
+        // ====================================
+        // MANEJADORES DE EVENTOS
+        // ====================================
+        
+        // Manejador de guardado de perfil
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            userProfile.gender = document.getElementById('profile-gender').value;
+            userProfile.age = parseFloat(document.getElementById('profile-age').value);
+            userProfile.height = parseFloat(document.getElementById('profile-height').value);
+            userProfile.weight = parseFloat(document.getElementById('profile-weight').value);
+            userProfile.activityFactor = parseFloat(document.getElementById('profile-activity').value);
+            
+            calculateAndDisplayRCTD();
+            saveDailyLog();
+            
+            alert('Perfil guardado y RCTD calculado correctamente: ' + userProfile.rctd + ' kcal.');
+        });
+
+
+        // --- FUNCIÓN DE NAVEGACIÓN ---
+        document.getElementById('main-nav').addEventListener('click', (e) => {
+            if (e.target.tagName === 'BUTTON') {
+                const targetId = e.target.id.replace('nav-', '');
+                
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+
+                document.getElementById(targetId).classList.add('active');
+                
+                document.querySelectorAll('#main-nav button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                e.target.classList.add('active');
+            }
+        });
+
+        // --- FUNCIÓN DE REGISTRO DE COMIDAS (PERSONALIZABLE) ---
+        document.getElementById('food-log-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const mealType = document.getElementById('meal-type').value;
+            const foodNameInput = document.getElementById('food-name');
+            const foodName = foodNameInput.value.toLowerCase().trim();
+            const servingSize = parseFloat(document.getElementById('serving-size').value);
+            let foodData;
+
+            if (FOOD_DB[foodName]) {
+                foodData = FOOD_DB[foodName];
+            } else {
+                alert(`"${foodName}" no se encontró en la base de datos. Por favor, ingresa los valores nutricionales por 100g para continuar.`);
+                
+                const kcal100 = parseFloat(prompt(`Ingresa Kcal por 100g para "${foodName}":`));
+                const prot100 = parseFloat(prompt(`Ingresa Proteínas (g) por 100g para "${foodName}":`));
+                const carb100 = parseFloat(prompt(`Ingresa Carbohidratos (g) por 100g para "${foodName}":`));
+                const fat100 = parseFloat(prompt(`Ingresa Grasas (g) por 100g para "${foodName}":`));
+
+                if (isNaN(kcal100) || isNaN(prot100) || isNaN(carb100) || isNaN(fat100)) {
+                    alert("Error: Debes ingresar números válidos para todos los nutrientes. Inténtalo de nuevo.");
+                    return;
+                }
+
+                foodData = { kcal: kcal100, prot: prot100, carb: carb100, fat: fat100 };
+            }
+            
+            const multipliers = servingSize / 100;
+            const nutrients = {
+                kcal: Math.round(foodData.kcal * multipliers),
+                prot: (foodData.prot * multipliers).toFixed(1),
+                carb: (foodData.carb * multipliers).toFixed(1),
+                fat: (foodData.fat * multipliers).toFixed(1),
+            };
+
+            const newEntry = { meal: mealType, name: foodName, size: servingSize, nutrients: nutrients };
+
+            dailyLog.push(newEntry);
+            updateTotals(nutrients);
+            renderFoodList();
+            
+            saveDailyLog();
+            
+            foodNameInput.value = ''; 
+            document.getElementById('serving-size').value = 100;
+        });
+
+        // --- FUNCIONES DE DASHBOARD Y LISTA ---
+        function updateTotals(nutrients) {
+            totals.kcal += nutrients.kcal;
+            totals.prot = (parseFloat(totals.prot) + parseFloat(nutrients.prot)).toFixed(1);
+            totals.carb = (parseFloat(totals.carb) + parseFloat(nutrients.carb)).toFixed(1);
+            totals.fat = (parseFloat(totals.fat) + parseFloat(nutrients.fat)).toFixed(1);
+
+            updateDashboardUI();
+        }
+
+        function updateDashboardUI() {
+            document.getElementById('total-calories').textContent = totals.kcal;
+            document.getElementById('total-protein').textContent = totals.prot;
+            document.getElementById('total-carbs').textContent = totals.carb;
+            document.getElementById('total-fat').textContent = totals.fat;
+        }
+
+        function renderFoodList() {
+            const listElement = document.getElementById('food-list');
+            listElement.innerHTML = ''; 
+
+            dailyLog.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <strong>${item.meal}:</strong> ${item.name} (${item.size}g)
+                    <span>
+                        ${item.nutrients.kcal} kcal | P: ${item.nutrients.prot}g | C: ${item.nutrients.carb}g | G: ${item.nutrients.fat}g
+                    </span>
+                `;
+                listElement.appendChild(li);
+            });
+        }
+        
+        // ====================================
+        // FUNCIÓN CLAVE: GENERACIÓN DEL CALENDARIO
+        // ====================================
+
+        function generatePlan() {
+            const goal = document.getElementById('plan-goal').value;
+            const restriction = document.getElementById('plan-restriction').value;
+            const outputDiv = document.getElementById('weekly-plan-output');
+            let targetCalories = userProfile.rctd;
+            
+            if (targetCalories === 0) {
+                 outputDiv.innerHTML = '<p style="color: red;"><strong>ERROR:</strong> Por favor, primero Guarda tu Perfil y calcula el RCTD (Requerimiento Calórico Total Diario).</p>';
+                 outputDiv.classList.remove('visible');
+                 return;
+            }
+
+            // 1. Ajuste de Calorías
+            if (goal === 'Perder Peso') {
+                targetCalories = Math.max(1200, targetCalories - 500); // Mínimo de 1200 kcal
+            } else if (goal === 'Ganar Músculo') {
+                targetCalories += 300;
+            }
+            
+            userProfile.goalCalories = targetCalories;
+            document.getElementById('goal-calories').textContent = targetCalories + ' kcal';
+            document.querySelector('#dashboard .metric-card h3').textContent = `Calorías (Objetivo: ${targetCalories})`;
+
+            // 2. Definición de Menús (Simulados)
+            let dailyMenu;
+
+            if (goal === 'Perder Peso') {
+                dailyMenu = {
+                    Desayuno: ["Café y 2 huevos cocidos (120g)", "Avena con canela y bayas (150g)", "Batido de proteína con agua (1 porción)"],
+                    Almuerzo: ["Ensalada de pollo a la parrilla (250g)", "Sopa de lentejas y queso fresco (300g)", "Filete de pescado y espárragos al vapor (200g)"],
+                    Cena: ["Tofu revuelto con verduras (200g)", "Pavo molido con calabacín (180g)", "Yogur griego y nueces (150g)"],
+                };
+            } else if (goal === 'Ganar Músculo') {
+                dailyMenu = {
+                    Desayuno: ["Batido de proteína, avena y plátano (350g)", "Tostada integral, aguacate y 3 huevos (300g)", "Tortilla de 4 claras con verduras y arroz integral (250g)"],
+                    Almuerzo: ["Pechuga de Pollo (200g) y Arroz Integral (200g)", "Salmón con quinoa y boniato (300g)", "Bistec de res y pasta integral (350g)"],
+                    Cena: ["Filete de res (150g), patata dulce y brócoli (300g)", "Bowl de quinoa, frijoles negros y aguacate (300g)", "Tiras de pollo con tortillas de maíz (250g)"],
+                };
+            } else { // Mantener Peso
+                dailyMenu = {
+                    Desayuno: ["Yogur griego con granola y miel (200g)", "Huevos revueltos y tostada integral (200g)", "Fruta fresca y queso cottage (180g)"],
+                    Almuerzo: ["Bowl de Pollo, Aguacate y Verduras (300g)", "Lasaña vegetariana (250g)", "Sándwich de pavo en pan integral (200g)"],
+                    Cena: ["Sopa de lentejas y tostada integral (300g)", "Pescado al horno y ensalada (250g)", "Fajitas de res con pimientos (280g)"],
+                };
+            }
+
+            // 3. Generación del HTML del Calendario (Texto Estético)
+            let calendarHTML = `
+                <p>
+                    <strong>Objetivo:</strong> ${goal}. 
+                    <strong>Restricciones:</strong> ${restriction || 'Ninguna'}. 
+                    <strong>Calorías Diarias Objetivo:</strong> ${targetCalories} kcal (Aprox.).
+                </p>
+                <div class="weekly-grid">
+            `;
+
+            DAYS_OF_WEEK.forEach((day, index) => {
+                // Alternar los platos cada día para simular variedad
+                const dIndex = index % 3; // Usa 3 variantes de plato
+                const dIndexNext = (index + 1) % 3;
+                const dIndexFinal = (index + 2) % 3;
+                
+                calendarHTML += `
+                    <div class="day-column">
+                        <h4>${day}</h4>
+                        
+                        <div class="meal-time">
+                            <strong>Desayuno (08:00):</strong>
+                            ${dailyMenu.Desayuno[dIndex]}
+                        </div>
+                        
+                        <div class="meal-time">
+                            <strong>Almuerzo (13:00):</strong>
+                            ${dailyMenu.Almuerzo[dIndexNext]}
+                        </div>
+                        
+                        <div class="meal-time">
+                            <strong>Cena (20:00):</strong>
+                            ${dailyMenu.Cena[dIndexFinal]}
+                        </div>
+                    </div>
+                `;
+            });
+
+            calendarHTML += `</div>`;
+
+            // 4. Inserción en el DOM
+            outputDiv.innerHTML = calendarHTML;
+            outputDiv.classList.add('visible');
+        }
+
+        
+        // LÍNEA CLAVE: Llamada a la función de carga al iniciar la aplicación
+        loadDailyLog();
+    </script>
+
+</body>
+</html>
